@@ -3,64 +3,74 @@ include_once(dirname(__FILE__) . "/../../cabecera.php");
 
 $barraUbi = [
     [
-        "TEXTO" => "Relacion 8",
-        "LINK"  => "index.php"
+        "TEXTO" => "Inicio",
+        "LINK" => "/index.php"
     ],
     [
         "TEXTO" => "Personalizar",
-        "LINK"  => "personalizar.php"
+        "LINK" => "index.php"
+    ],
+    [
+        "TEXTO" => "Configurar colores",
+        "LINK" => "personalizar.php"
     ]
 ];
 
-// 1. Cargamos el valor de la cookie si existe, o usamos uno por defecto
-$colorFondo = $_COOKIE['colorFondo'] ?? "white";
-$colorTexto = $_COOKIE['colorTexto'] ?? "black";
+if (!$acceso->hayUsuario()) {
+    header("Location: /aplicacion/acceso/Login.php");
+    exit;
+}
+
+if (!$acceso->puedePermiso(1)) {
+    paginaError("No tienes permiso para acceder a esta pagina");
+    exit;
+}
+
+$colorFondo = dameColorFondo();
+$colorTexto = dameColorTexto();
 
 if (isset($_POST["cambia"])) {
-    // 2. Comprobamos que el color enviado exista en la constante
-    if (isset($_POST['colorTexto']) && isset(COLORESTEXTO[$_POST['colorTexto']])) {
+    if (isset($_POST['colorTexto']) && is_string($_POST['colorTexto']) && isset(COLORESTEXTO[$_POST['colorTexto']])) {
         $colorTexto = $_POST['colorTexto'];
         setcookie('colorTexto', $colorTexto, time() + 3600 * 24 * 30, '/');
     }
-    if (isset($_POST['colorFondo']) && isset(COLORESFONDO[$_POST['colorFondo']])) {
+    if (isset($_POST['colorFondo']) && is_string($_POST['colorFondo']) && isset(COLORESFONDO[$_POST['colorFondo']])) {
         $colorFondo = $_POST['colorFondo'];
         setcookie('colorFondo', $colorFondo, time() + 3600 * 24 * 30, '/');
     }
 }
 
-// Dibuja la plantilla de vista
-inicioCabecera("Personalizar - Relacion 8");
+inicioCabecera("Configurar colores - Relacion 8");
 cabecera($colorTexto, $colorFondo);
 finCabecera();
 
 inicioCuerpo("Relacion 8", $barraUbi);
-cuerpo($colorTexto, $colorFondo); 
+cuerpo($colorTexto, $colorFondo);
 finCuerpo();
 
-// **********************************************************
-
-// Vista cabecera
-function cabecera(string $colorTexto, string $colorFondo) {
-    ?>
+function cabecera(string $colorTexto, string $colorFondo)
+{
+?>
     <style>
         #documento {
             background-color: <?= $colorFondo ?>;
             color: <?= $colorTexto ?>;
         }
     </style>
-    <?php
+<?php
 }
 
-// Vista cuerpo
-function cuerpo(string $colorTexto, string $colorFondo) {
-    ?>
+function cuerpo(string $colorTexto, string $colorFondo)
+{
+?>
+    <br>
     <form action="" method="post">
         <label for="colorTexto">Color de texto: </label>
         <select name="colorTexto" id="colorTexto">
             <?php
             foreach (COLORESTEXTO as $clave => $info) {
-                $selected = ($clave === $colorTexto) ? "selected" : "";
-                echo "<option value='$clave' $selected>" . $info["nombre"] . "</option>" . PHP_EOL;
+                $marcado = ($clave === $colorTexto) ? "selected" : "";
+                echo "<option value='" . $clave . "' " . $marcado . ">" . $info["nombre"] . "</option>" . PHP_EOL;
             }
             ?>
         </select>
@@ -69,13 +79,13 @@ function cuerpo(string $colorTexto, string $colorFondo) {
         <select name="colorFondo" id="colorFondo">
             <?php
             foreach (COLORESFONDO as $clave => $info) {
-                $selected = ($clave === $colorFondo) ? "selected" : "";
-                echo "<option value='$clave' $selected>" . $info["nombre"] . "</option>" . PHP_EOL;
+                $marcado = ($clave === $colorFondo) ? "selected" : "";
+                echo "<option value='" . $clave . "' " . $marcado . ">" . $info["nombre"] . "</option>" . PHP_EOL;
             }
             ?>
         </select>
-        
-        <input type="submit" value="Aplicar cambios" name="cambia">    
+
+        <input type="submit" name="cambia" value="Aplicar cambios">
     </form>
-    <?php
+<?php
 }

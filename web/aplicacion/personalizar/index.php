@@ -1,57 +1,67 @@
 <?php
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 
-// 1. Gestionar la cookie ANTES de imprimir nada de HTML
-$visitas = isset($_COOKIE['numVisitas']) ? (int) $_COOKIE['numVisitas'] : 0;
+if (!$acceso->hayUsuario()) {
+    header("Location: /aplicacion/acceso/Login.php");
+    exit;
+}
+
+$visitas = 0;
+if (isset($_COOKIE['numVisitas']) && is_string($_COOKIE['numVisitas'])) {
+    $leido = filter_var($_COOKIE['numVisitas'], FILTER_VALIDATE_INT);
+    if ($leido !== false && $leido > 0) {
+        $visitas = $leido;
+    }
+}
 $visitas++;
 
 setcookie('numVisitas', (string) $visitas, [
-    'expires'  => time() + (365 * 24 * 60 * 60),
-    'path'     => '/',
-    'secure'   => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'expires' => time() + (365 * 24 * 60 * 60),
+    'path' => '/',
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
     'httponly' => true,
-    'samesite' => 'Lax',
+    'samesite' => 'Lax'
 ]);
 
 $barraUbi = [
     [
-        "TEXTO" => "Pag principal",
-        "LINK"  => "index.php"
+        "TEXTO" => "Inicio",
+        "LINK" => "/index.php"
+    ],
+    [
+        "TEXTO" => "Personalizar",
+        "LINK" => "index.php"
     ]
 ];
 
-$colorFondo = $_COOKIE['colorFondo'] ?? "white";
-$colorTexto = $_COOKIE['colorTexto'] ?? "black";
+$colorFondo = dameColorFondo();
+$colorTexto = dameColorTexto();
 
-// Dibuja la plantilla de vista
 inicioCabecera("Index - Relacion 8");
 cabecera($colorTexto, $colorFondo);
 finCabecera();
 
 inicioCuerpo("Relacion 8", $barraUbi);
-cuerpo($visitas); 
+cuerpo($visitas);
 finCuerpo();
 
-// **********************************************************
-
-// Vista
-function cabecera(string $colorTexto, string $colorFondo) {
-    ?>
+function cabecera(string $colorTexto, string $colorFondo)
+{
+?>
     <style>
         #documento {
             background-color: <?= $colorFondo ?>;
             color: <?= $colorTexto ?>;
         }
     </style>
-    <?php
+<?php
 }
 
-// Vista
-function cuerpo($visitas)
+function cuerpo(int $visitas)
 {
-    echo "<p>Has entrado a esta página <strong>{$visitas}</strong> veces.</p>";
-    ?>
+    echo "<p>Has entrado a esta página <strong>" . $visitas . "</strong> veces.</p>" . PHP_EOL;
+?>
     <br>
-    <h3><strong>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Delectus commodi optio eveniet reiciendis maxime! Modi doloremque eligendi pariatur deserunt est porro? Praesentium voluptates rerum quaerat aperiam ipsum doloremque recusandae ad.</strong></h3>
-    <?php
+    <h3><strong>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Delectus commodi optio eveniet reiciendis maxime!</strong></h3>
+<?php
 }

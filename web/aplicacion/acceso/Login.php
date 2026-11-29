@@ -1,46 +1,57 @@
 <?php
-
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 
 $barraUbi = [
-    ["TEXTO" => "Inicio",
-    "LINK"  => "../personalizar/index.php"],
-    ["TEXTO" => "Inicio de sesion",
-    "LINK" => "Login.php"]
+    [
+        "TEXTO" => "Inicio",
+        "LINK" => "/index.php"
+    ],
+    [
+        "TEXTO" => "Inicio de sesion",
+        "LINK" => "Login.php"
+    ]
 ];
 
-$acceso = new Acceso();
+// Se comprueba nick y contraseña en la ACL si son válidos, Acceso guarda el usuario en sesión
+$error = "";
+if (isset($_POST["login"])) {
+    $nick = isset($_POST["usuario"]) && is_string($_POST["usuario"]) ? mb_trim($_POST["usuario"]) : "";
+    $contrasenia = isset($_POST["contrasenia"]) && is_string($_POST["contrasenia"]) ? $_POST["contrasenia"] : "";
+    if ($acl->esValido($nick, $contrasenia)) {
+        $cod = $acl->getCodUsuario($nick);
+        $acceso->registrarUsuario($nick, $acl->getNombre($cod), $acl->getPermisos($cod));
+        header("Location: /index.php");
+        exit;
+    }
+    $error = "Usuario o contraseña incorrectos";
+}
 
-
-// Dibuja la plantilla de vista
-inicioCabecera("Index - Relacion 8");
+inicioCabecera("Login - Relacion 8");
 cabecera();
 finCabecera();
 
 inicioCuerpo("Relacion 8", $barraUbi);
-cuerpo(); 
+cuerpo($error);
 finCuerpo();
 
-// **********************************************************
-
-// Vista
 function cabecera() {}
 
-// Vista
-function cuerpo()
+function cuerpo(string $error)
 {
-    
-    ?>
-        <form action="" method="post">
-            <label for="usuario">Usuario: 
-                <input type="text" name="usuario">
-            </label>
-            <br>
-            <label for="contrasenia">Contraseña: 
-                <input type="password" name="contrasenia">
-            </label> <br>
-
-            <input type="submit" value="Login">
-        </form>
-    <?php
+?>
+    <br>
+    <form action="" method="post">
+        <label for="usuario">Usuario: </label>
+        <input type="text" name="usuario" id="usuario"><br>
+        <label for="contrasenia">Contraseña: </label>
+        <input type="password" name="contrasenia" id="contrasenia"><br>
+        <?php
+        if ($error != "") {
+            echo "<div class='error'>" . $error . "</div>" . PHP_EOL;
+        }
+        ?>
+        <br>
+        <input type="submit" name="login" value="Login">
+    </form>
+<?php
 }
