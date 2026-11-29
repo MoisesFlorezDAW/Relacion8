@@ -192,4 +192,7 @@
          * @return array Array con todos los roles existentes
          */
         abstract function dameRoles():array;
+
+        public function __set(string $nombre, mixed $valor): void{
+        throw new Error("No se permite crear la propiedad dinamica '" . $nombre . "'");}
     }

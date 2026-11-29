@@ -21,5 +21,7 @@ function cabecera()
 function cuerpo()
 {
 ?>
+<h1>Pagina principal de la aplicacion...</h1>
+<h3>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Aliquid atque sed autem excepturi sit. Temporibus tenetur nulla rem iste sunt? Omnis cumque nam qui modi id, sint sunt fuga reprehenderit.</h3>
 <?php
 }
