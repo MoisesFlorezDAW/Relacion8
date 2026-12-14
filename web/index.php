@@ -3,6 +3,7 @@ include_once(dirname(__FILE__) . "/cabecera.php");
 //controlador
 
 $usuario=getenv("MYSQL_USER");
+$contrasenia=getenv("MYSQL_PASSWORD");
 
 //dibuja la plantilla de la vista
 inicioCabecera("APLICACION PRIMER TRIMESTRE");
