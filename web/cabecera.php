@@ -24,9 +24,10 @@ if (MODO_TRABAJO == "produccion") {
     error_reporting(E_ALL);
 }
 date_default_timezone_set("Europe/Madrid"); // Para textarea de verTexto
+require_once RUTABASE . "/scripts/librerias/validacion.php";
 
 spl_autoload_register(function (string $clase) {
-    $rutas = ["/scripts/clases/", "/scripts/librerias/", "/aplicacion/clases/"];
+    $rutas = ["/scripts/clases/", "/aplicacion/clases/"];
     foreach ($rutas as $ruta) {
         $fichero = RUTABASE . $ruta . $clase . ".php";
         if (file_exists($fichero)) {
