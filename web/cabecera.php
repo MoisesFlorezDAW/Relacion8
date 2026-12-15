@@ -24,6 +24,7 @@ if (MODO_TRABAJO == "produccion") {
     error_reporting(E_ALL);
 }
 date_default_timezone_set("Europe/Madrid"); // Para textarea de verTexto
+require_once RUTABASE . "/scripts/librerias/validacion.php";
 
 spl_autoload_register(function (string $clase) {
     $rutas = ["/scripts/clases/", "/aplicacion/clases/"];
@@ -58,5 +59,14 @@ function dameColorTexto(): string
     return "black";
 }
 
-$acl = new ACLArray();
+require_once RUTABASE . "/aplicacion/config/acceso_bd.php";
+
+mysqli_report(MYSQLI_REPORT_OFF);
+
+$bd = new mysqli($bd_servidor, $bd_usuario, $bd_contrasenia, $bd_nombre);
+if ($bd->connect_errno == 0) {
+    $bd->set_charset("utf8mb4");
+}
+
+$acl = new ACLBD($bd_servidor, $bd_usuario, $bd_contrasenia, $bd_nombre);
 $acceso = new Acceso();

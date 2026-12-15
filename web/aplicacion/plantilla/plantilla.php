@@ -81,6 +81,9 @@ function inicioCuerpo($cabecera, array $barraUbi = [])
                     <?php if ($acceso->puedePermiso(1)) { ?>
                         <li><a href="/aplicacion/personalizar/personalizar.php">Configurar colores</a></li>
                     <?php } ?>
+                    <?php if ($acceso->puedePermiso(2)) { ?>
+    <li><a href="/aplicacion/usuarios/index.php">Usuarios</a></li>
+<?php } ?>
                 </ul>
             </div>
 
